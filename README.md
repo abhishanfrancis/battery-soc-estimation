@@ -2,8 +2,8 @@
 
 This repository organizes reproducible **LSTM** and **GRU** State-of-Charge (SoC) benchmarks across two lithium-ion battery datasets:
 
-* **LG 18650HG2** ([lg/](lg/)) — Phillip Kollmeyer et al. (2020), Mendeley Data V3, DOI `10.17632/cp3473x7xv.3`
-* **Panasonic NCR18650PF** ([panasonic/](panasonic/)) — Phillip Kollmeyer (2018), Mendeley Data V1, DOI `10.17632/wykht8y7tg.1`
+* **LG 18650HG2** — Phillip Kollmeyer et al. (2020), Mendeley Data V3, DOI `10.17632/cp3473x7xv.3`. [Legacy pipeline](legacy/lg/)
+* **Panasonic NCR18650PF** — Phillip Kollmeyer (2018), Mendeley Data V1, DOI `10.17632/wykht8y7tg.1`. [Legacy pipeline](legacy/panasonic/)
 
 Each model estimates present SoC from the latest **60 one-second readings** of `voltage_v`, `current_a`, and `temperature_c`.
 
@@ -13,20 +13,31 @@ Each model estimates present SoC from the latest **60 one-second readings** of `
 battery-soc-estimation/
 ├── common.py                 # Shared feature & sliding-window utilities
 ├── dashboard.py              # Unified Streamlit app (select LG or Panasonic, LSTM or GRU)
+├── preprocessing.py          # Combine LG and Panasonic and assign seed-42 splits
 ├── requirements.txt          # Python dependencies
 ├── BENCHMARK_COMPARISON.md   # Side-by-side metrics across both datasets
-├── lg/                       # LG 18650HG2 pipeline, processed data, and trained models
-│   ├── prepare.py
-│   ├── train.py
-│   ├── data/
-│   └── results/
-└── panasonic/                # Panasonic NCR18650PF pipeline, processed data, and trained models
-    ├── prepare.py
-    ├── preprocessing.py
-    ├── training.py
-    ├── lstm/                 # data/ and results/ for Panasonic LSTM
-    └── gru/                  # data/ and results/ for Panasonic GRU
+├── data/
+│   ├── original_src/        # Unchanged publisher ZIPs, stored locally
+│   │   ├── lg/               # hg2.zip and extracted/
+│   │   └── panasonic/        # panasonic-source.zip and extracted/
+│   └── processed_data/      # Prepared measurements and model inputs
+│       ├── combined/
+│       ├── lg/
+│       └── panasonic/
+│           ├── lstm/
+│           └── gru/
+├── Model/
+│   ├── LSTM/                # train.py, validate.py, and test.py
+│   └── GRU/                 # train.py, validate.py, and test.py
+├── outputs/                  # Run index, checkpoints, metrics, and plots
+└── legacy/
+    ├── lg/                    # Original LG pipeline and checkpoint files
+    └── panasonic/             # Original Panasonic pipeline and checkpoint files
 ```
+
+The preprocessing commands read the publisher archives directly and download them to `data/original_src/` if they are missing. To inspect the original files, open the ZIP into `extracted/` under its dataset folder. The local extracted copies keep the publisher's internal subfolders, with the ZIP's single enclosing folder omitted. Git ignores the archives and extracted data. Each processed dataset records the source URL and SHA-256 in `source.json`. [LG v3](https://data.mendeley.com/datasets/cp3473x7xv/3) · [Panasonic v1](https://data.mendeley.com/datasets/wykht8y7tg/1)
+
+The raw measurements and options for combining datasets are described in the [data similarity report](data/DATA_SIMILARITY_REPORT.md).
 
 ## Benchmark Summary
 
@@ -56,18 +67,30 @@ python -m venv .venv
 
 In the dashboard, select either **LG 18650HG2** or **Panasonic NCR18650PF**, choose **LSTM** or **GRU**, and run inference on the built-in held-out demo CSV or upload your own 1 Hz CSV (`time_s,voltage_v,current_a,temperature_c`).
 
-### Re-run Training or Preprocessing (Optional)
+### Combine Data and Run a Model
 
-All processed data and trained models are already included. To re-run from scratch:
+See the [model README](Model/README.md) for commands and the [run index](outputs/INDEX.md) for the saved models and completed results.
+
+Run `preprocessing.py` from the repository root. It joins the two measurement sources with their experiment manifests and writes `data/processed_data/combined/measurements.csv.gz`. It randomly assigns whole experiments within each source using `random_state=42` and a 70/15/15 training, validation, and test split.
 
 ```powershell
-# LG 18650HG2
-.venv/Scripts/python.exe lg/prepare.py
-.venv/Scripts/python.exe lg/train.py
+.venv/Scripts/python.exe preprocessing.py
+.venv/Scripts/python.exe Model/LSTM/train.py --out outputs/runs/combined/LSTM/baseline
+.venv/Scripts/python.exe Model/LSTM/validate.py --artifacts outputs/runs/combined/LSTM/baseline
+.venv/Scripts/python.exe Model/LSTM/test.py --artifacts outputs/runs/combined/LSTM/baseline
+.venv/Scripts/python.exe outputs/view.py
+```
 
-# Panasonic NCR18650PF
-.venv/Scripts/python.exe panasonic/lstm/preprocess.py
-.venv/Scripts/python.exe panasonic/lstm/train.py
-.venv/Scripts/python.exe panasonic/gru/preprocess.py
-.venv/Scripts/python.exe panasonic/gru/train.py
+Use the same commands in `Model/GRU/` for the GRU. Omitting `--out` creates a timestamped candidate directory. Pass `--features` followed by input names in order to compare feature sets. The default inputs are `voltage_v current_a temperature_c`. The workflow also supports `ambient_c` and `current_c_rate`. Training fits one scaler on the combined training rows and chooses the checkpoint by validation MAE.
+
+Compare candidates using `equal_weight_dataset_mae_pp` from `validation_metrics.json`. After selecting a run, pass that run's directory to `test.py --artifacts`. Both evaluation commands save MAE and RMSE in SoC percentage points, pooled and by dataset and chamber temperature.
+
+For the original single-dataset benchmarks, use `train.py` or `test.py` with `--dataset lg` or `--dataset panasonic`. The dashboard uses the bundled benchmark models. [Preprocessing and model plan](plan.md)
+
+### Re-run Preprocessing
+
+```powershell
+.venv/Scripts/python.exe legacy/lg/prepare.py
+.venv/Scripts/python.exe legacy/panasonic/lstm/preprocess.py
+.venv/Scripts/python.exe legacy/panasonic/gru/preprocess.py
 ```

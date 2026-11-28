@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
-from common import FEATURES, ROOT, TARGET, TIME, windows
+from common import FEATURES, PROCESSED_DATA, SOURCE_ARCHIVE, TARGET, TIME, windows
 from prepare import download, prepare
 
 STRIDES = {"train": 16, "validation": 5, "test": 5}
@@ -16,11 +16,11 @@ STRIDES = {"train": 16, "validation": 5, "test": 5}
 
 def main(directory):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, default=ROOT / "raw" / "panasonic-source.zip")
+    parser.add_argument("--archive", type=Path, default=SOURCE_ARCHIVE)
     args = parser.parse_args()
     if not args.archive.exists():
         download(args.archive)
-    destination = directory / "data"
+    destination = PROCESSED_DATA / directory.name
     prepare(args.archive, destination)
     measurements = pd.read_csv(destination / "measurements.csv.gz")
     if not measurements.groupby("experiment_id").split.nunique().eq(1).all():

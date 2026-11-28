@@ -21,4 +21,4 @@ The test profiles were Mixed7 and Mixed8 at -20, -10, 0, 10 and 25 degrees Celsi
 - [Run configuration](results/run.json)
 - LSTM [loss](results/lstm_loss.png), [reference and predictions](results/lstm_soc.png), [signed errors](results/lstm_error.png)
 - GRU [loss](results/gru_loss.png), [reference and predictions](results/gru_soc.png), [signed errors](results/gru_error.png)
-- [Experiment manifest and exclusions](data/experiments.csv)
+- [Experiment manifest and exclusions](../../data/processed_data/lg/experiments.csv)

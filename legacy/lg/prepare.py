@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from scipy.io import loadmat
 
-from common import FEATURES, ROOT, TARGET, TIME, continuous_blocks
+from common import FEATURES, PROCESSED_DATA, SOURCE_ARCHIVE, TARGET, TIME, continuous_blocks
 
 URL = "https://data.mendeley.com/public-api/zip/cp3473x7xv/download/3"
 CAPACITY_AH = 3.0
@@ -148,8 +148,8 @@ def prepare(path, destination):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, default=ROOT / "data" / "hg2.zip")
-    parser.add_argument("--out", type=Path, default=ROOT / "data")
+    parser.add_argument("--archive", type=Path, default=SOURCE_ARCHIVE)
+    parser.add_argument("--out", type=Path, default=PROCESSED_DATA)
     args = parser.parse_args()
     if not args.archive.exists():
         download(args.archive)

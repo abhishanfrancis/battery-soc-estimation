@@ -1,3 +1,5 @@
+# Last edited: 2026-11-29 00:22 IST (UTC+05:30)
+
 from pathlib import Path
 
 import numpy as np
@@ -30,10 +32,13 @@ def continuous_blocks(frame, fields, max_gap=GAP, min_step=0.5):
         yield frame.iloc[block_start:]
 
 
-def windows(frame, scaler, stride=1, labeled=False):
+def windows(frame, scaler, stride=1, labeled=False, *, features=FEATURES, window=WINDOW):
+    """Scale continuous recordings into windows and return their final rows."""
     arrays = []
     endpoints = []
-    fields = FEATURES + ([TARGET] if labeled else [])
+    fields = list(dict.fromkeys([*FEATURES, *features]))
+    if labeled:
+        fields.append(TARGET)
     # An upload may contain several contiguous experiments.
     groups = [frame]
     identifiers = [field for field in ("experiment_id", "segment_id") if field in frame]
@@ -42,12 +47,12 @@ def windows(frame, scaler, stride=1, labeled=False):
         groups = (part for _, part in frame.groupby(run, sort=False))
     for group in groups:
         for block in continuous_blocks(group, fields):
-            if len(block) < WINDOW:
+            if len(block) < window:
                 continue
-            scaled = scaler.transform(block[FEATURES]).astype("float32")
-            view = np.lib.stride_tricks.sliding_window_view(scaled, WINDOW, axis=0)
+            scaled = scaler.transform(block[list(features)]).astype("float32")
+            view = np.lib.stride_tricks.sliding_window_view(scaled, window, axis=0)
             arrays.append(view[::stride].transpose(0, 2, 1).copy())
-            endpoints.append(block.iloc[WINDOW - 1::stride])
+            endpoints.append(block.iloc[window - 1::stride])
     if not arrays:
-        return np.empty((0, WINDOW, 3), dtype="float32"), frame.iloc[:0]
+        return np.empty((0, window, len(features)), dtype="float32"), frame.iloc[:0]
     return np.concatenate(arrays), pd.concat(endpoints, ignore_index=True)

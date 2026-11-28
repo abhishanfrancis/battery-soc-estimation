@@ -4,24 +4,24 @@ This project trains an LSTM and a GRU on Phillip Kollmeyer's measured 2.9 Ah Pan
 
 ## Run each pipeline
 
-Install the dependencies in a Python 3.12 virtual environment.
+Install the dependencies in a Python 3.12 virtual environment and run these commands from the repository root.
 
 ```sh
 python -m pip install -r requirements.txt
-python lstm/preprocess.py
-python lstm/train.py
-python gru/preprocess.py
-python gru/train.py
+python legacy/panasonic/lstm/preprocess.py
+python legacy/panasonic/lstm/train.py
+python legacy/panasonic/gru/preprocess.py
+python legacy/panasonic/gru/train.py
 python -m streamlit run dashboard.py
 ```
 
-Both preprocessing commands read the same publisher ZIP, which is downloaded to `raw/panasonic-source.zip` on first use. Pass `--archive PATH` to either preprocessing command to use an existing publisher ZIP.
+Both preprocessing commands read the same publisher ZIP at `data/original_src/panasonic/panasonic-source.zip` and download it if it is missing. Pass `--archive PATH` to either preprocessing command to use an existing publisher ZIP.
 
-Each command processes the raw MATLAB files, fits its own training-only scaler, and writes its measurements, scaler, manifest, plots, and train/validation/test windows into its model's `data/` directory. Each training command reads that model's files and writes its model, inference scaler, predictions, metrics, and plots into that model's `results/` directory. The dashboard uses the selected model's saved model and inference scaler.
+Each preprocessing command processes the raw MATLAB files, fits its own training-only scaler, and writes measurements, the scaler, manifests, plots, and train/validation/test windows under `data/processed_data/panasonic/`. The historical training scripts write models and scalers under `legacy/panasonic/`, where the dashboard loads them.
 
 ```text
-lstm/preprocess.py → lstm/data/ → lstm/train.py → lstm/results/
-gru/preprocess.py  → gru/data/  → gru/train.py  → gru/results/
+legacy/panasonic/lstm/preprocess.py → data/processed_data/panasonic/lstm/ → legacy/panasonic/lstm/train.py
+legacy/panasonic/gru/preprocess.py  → data/processed_data/panasonic/gru/  → legacy/panasonic/gru/train.py
 ```
 
 ## Evaluation split

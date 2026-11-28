@@ -1,4 +1,6 @@
 """Train equivalent LSTM and GRU models on complete, disjoint experiments."""
+# Last edited: 2026-11-29 00:22 IST (UTC+05:30)
+
 import argparse
 import json
 import os
@@ -16,22 +18,26 @@ import pandas as pd
 from sklearn.preprocessing import StandardScaler
 import tensorflow as tf
 
-from common import FEATURES, ROOT, TARGET, TIME, WINDOW, windows
+if __package__:
+    from .common import FEATURES, PROCESSED_DATA, ROOT, TARGET, TIME, WINDOW, windows
+else:
+    from common import FEATURES, PROCESSED_DATA, ROOT, TARGET, TIME, WINDOW, windows
 
 SEED = 146
 BATCH = 128
 
 
-def build(recurrent):
+def build(recurrent, feature_count=len(FEATURES), window=WINDOW, metrics=None):
+    """Build a recurrent estimator for the given input shape and metrics."""
     model = tf.keras.Sequential([
-        tf.keras.Input(shape=(WINDOW, len(FEATURES))),
+        tf.keras.Input(shape=(window, feature_count)),
         recurrent(64, return_sequences=True),
         tf.keras.layers.Dropout(0.2),
         recurrent(32),
         tf.keras.layers.Dense(16, activation="relu"),
         tf.keras.layers.Dense(1, activation="sigmoid"),
     ])
-    model.compile(optimizer="adam", loss="mse")
+    model.compile(optimizer="adam", loss="mse", metrics=metrics)
     return model
 
 
@@ -91,7 +97,7 @@ def plots(history, predictions, name, destination):
         plt.close(fig)
 
 
-def train(args):
+def train(args, names=("LSTM", "GRU")):
     tf.config.threading.set_intra_op_parallelism_threads(args.threads)
     tf.config.threading.set_inter_op_parallelism_threads(2)
     if args.smoke:
@@ -113,10 +119,11 @@ def train(args):
     print(run, flush=True)
     joblib.dump(scaler, destination / "scaler.joblib")
     results = []
-    for name, recurrent in [("LSTM", tf.keras.layers.LSTM), ("GRU", tf.keras.layers.GRU)]:
+    layers = {"LSTM": tf.keras.layers.LSTM, "GRU": tf.keras.layers.GRU}
+    for name in names:
         tf.keras.backend.clear_session()
         tf.keras.utils.set_random_seed(SEED)
-        model = build(recurrent)
+        model = build(layers[name])
         stop = tf.keras.callbacks.EarlyStopping(patience=4, restore_best_weights=True)
         start = perf_counter()
         fitted = model.fit(x_train, train_rows[TARGET].to_numpy(), batch_size=BATCH,
@@ -161,7 +168,7 @@ def positive_int(text):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=ROOT / "data" / "measurements.csv.gz")
+    parser.add_argument("--data", type=Path, default=PROCESSED_DATA / "measurements.csv.gz")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--epochs", type=positive_int, default=18)
     parser.add_argument("--threads", type=positive_int, default=6)

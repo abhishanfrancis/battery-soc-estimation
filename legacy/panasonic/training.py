@@ -15,7 +15,10 @@ import numpy as np
 import pandas as pd
 import tensorflow as tf
 
-from common import FEATURES, TARGET, TIME, WINDOW
+if __package__:
+    from .common import FEATURES, PROCESSED_DATA, TARGET, TIME, WINDOW
+else:
+    from common import FEATURES, PROCESSED_DATA, TARGET, TIME, WINDOW
 
 SEED = 146
 BATCH = 128
@@ -147,7 +150,7 @@ def positive_int(text):
 
 def main(name, directory):
     parser = argparse.ArgumentParser(description=f"Train the Panasonic {name} estimator.")
-    parser.add_argument("--data", type=Path, default=directory / "data")
+    parser.add_argument("--data", type=Path, default=PROCESSED_DATA / directory.name)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--epochs", type=positive_int, default=18)
     parser.add_argument("--threads", type=positive_int, default=2)

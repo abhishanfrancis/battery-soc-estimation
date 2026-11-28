@@ -1,4 +1,6 @@
 """Try saved LG 18650HG2 or Panasonic NCR18650PF models on a 1 Hz measurement CSV."""
+# Last edited: 2026-11-29 01:07 IST (UTC+05:30)
+
 import io
 
 import joblib
@@ -7,22 +9,24 @@ import streamlit as st
 
 from common import FEATURES, ROOT, TIME, windows
 
+PROCESSED_DATA = ROOT / "data" / "processed_data"
+LEGACY = ROOT / "legacy"
 DATASETS = {
     "LG 18650HG2": {
         "paths": lambda model: (
-            ROOT / "lg" / "results" / f"{model}.keras",
-            ROOT / "lg" / "results" / "scaler.joblib",
-            ROOT / "lg" / "data" / "demo_measurements.csv",
+            LEGACY / "lg" / "results" / f"{model}.keras",
+            LEGACY / "lg" / "results" / "scaler.joblib",
+            PROCESSED_DATA / "lg" / "demo_measurements.csv",
         ),
-        "train_hint": "Run `python lg/train.py` to build the saved LG model and scaler.",
+        "train_hint": "Run `python legacy/lg/train.py` to build the saved LG model and scaler.",
     },
     "Panasonic NCR18650PF": {
         "paths": lambda model: (
-            ROOT / "panasonic" / model / "results" / f"{model}.keras",
-            ROOT / "panasonic" / model / "results" / "scaler.joblib",
-            ROOT / "panasonic" / model / "data" / "demo_measurements.csv",
+            LEGACY / "panasonic" / model / "results" / f"{model}.keras",
+            LEGACY / "panasonic" / model / "results" / "scaler.joblib",
+            PROCESSED_DATA / "panasonic" / model / "demo_measurements.csv",
         ),
-        "train_hint": "Run `python panasonic/<model>/preprocess.py` and `python panasonic/<model>/train.py` first.",
+        "train_hint": "Run `python legacy/panasonic/<model>/preprocess.py` and `python legacy/panasonic/<model>/train.py` first.",
     },
 }
 

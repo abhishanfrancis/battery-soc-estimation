@@ -10,7 +10,7 @@ Raw experiments have no SoC column. The publisher documents charging between tes
 
 ## 3. Keep the splits independent
 
-Mixed profiles 1 through 5 train the models, profile 6 selects the weights, and profiles 7 and 8 form the test set. The profile number is held out across all temperatures, and intact experiments stay in one split. The same physical cell appears across the splits. Features are standardized using only training measurements. Neither Ah, time, ambient set point nor reference SoC is a model input. We exclude short cycles with less than 0.25 Ah net throughput to focus on substantial discharge experiments. See `data/experiments.csv` for included and skipped files.
+Mixed profiles 1 through 5 train the models, profile 6 selects the weights, and profiles 7 and 8 form the test set. The profile number is held out across all temperatures, and intact experiments stay in one split. The same physical cell appears across the splits. Features are standardized using only training measurements. Neither Ah, time, ambient set point nor reference SoC is a model input. We exclude short cycles with less than 0.25 Ah net throughput to focus on substantial discharge experiments. See the [experiment manifest](../../data/processed_data/lg/experiments.csv) for included and skipped files.
 
 ## 4. Make 60-row windows
 

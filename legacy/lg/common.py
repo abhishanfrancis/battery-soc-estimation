@@ -1,9 +1,13 @@
+# Last edited: 2026-11-29 01:07 IST (UTC+05:30)
+
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
+SOURCE_ARCHIVE = ROOT.parents[1] / "data" / "original_src" / "lg" / "hg2.zip"
+PROCESSED_DATA = ROOT.parents[1] / "data" / "processed_data" / "lg"
 FEATURES = ["voltage_v", "current_a", "temperature_c"]
 TIME = "time_s"
 TARGET = "reference_soc"
