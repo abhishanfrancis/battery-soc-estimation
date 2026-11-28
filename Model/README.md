@@ -2,6 +2,8 @@
 
 Run the commands from the repository root in PowerShell after installing the dependencies. The combined file includes LG 18650HG2 and Panasonic NCR18650PF readings and target SoC in the range 0 to 1. Preprocessing uses `random_state=42` to assign whole experiments within each source to training, validation, and test in a 70/15/15 ratio.
 
+For an interactive walkthrough, open the training and test notebooks in a Python kernel with the project dependencies installed. Set the test notebook's `RUN_DIR` to the candidate chosen on validation. [LSTM training](LSTM/train.ipynb) · [LSTM test](LSTM/test.ipynb) · [GRU training](GRU/train.ipynb) · [GRU test](GRU/test.ipynb)
+
 ```powershell
 $python = '.venv/Scripts/python.exe'
 & $python preprocessing.py
