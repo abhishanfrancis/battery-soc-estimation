@@ -4,14 +4,14 @@ This project trains an LSTM and a GRU on Phillip Kollmeyer's measured 2.9 Ah Pan
 
 ## Run each pipeline
 
-Install the dependencies in a Python 3.12 virtual environment.
+From the repository root, install the dependencies in a Python 3.12 virtual environment and run:
 
 ```sh
 python -m pip install -r requirements.txt
-python lstm/preprocess.py
-python lstm/train.py
-python gru/preprocess.py
-python gru/train.py
+python panasonic/lstm/preprocess.py
+python panasonic/lstm/train.py
+python panasonic/gru/preprocess.py
+python panasonic/gru/train.py
 python -m streamlit run dashboard.py
 ```
 

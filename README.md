@@ -37,7 +37,7 @@ battery-soc-estimation/
 | **Panasonic NCR18650PF** | LSTM | 1.528 | 2.028 | 10.648 | 7,681 | 0.170 |
 | **Panasonic NCR18650PF** | GRU | 1.647 | 2.188 | 10.672 | 7,681 | 0.100 |
 
-See [BENCHMARK_COMPARISON.md](BENCHMARK_COMPARISON.md) for full details.
+Errors are against a nominal-capacity, coulomb-counted reference on held-out recordings. The timing column measures batched CPU throughput, excluding preprocessing. See [BENCHMARK_COMPARISON.md](BENCHMARK_COMPARISON.md) for the baseline and the breakdown by temperature.
 
 ## Run on Windows
 
