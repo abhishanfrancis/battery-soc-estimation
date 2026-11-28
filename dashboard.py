@@ -4,6 +4,7 @@
 import io
 
 import joblib
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -50,6 +51,18 @@ def infer(raw, model, scaler):
         frame["experiment_id"] = "Upload"
     elif frame["experiment_id"].isna().any():
         raise ValueError("Fill in every experiment_id or remove the column for a single experiment.")
+    identifiers = ["experiment_id"]
+    if "segment_id" in frame:
+        identifiers.append("segment_id")
+    same_run = frame[identifiers].eq(frame[identifiers].shift()).all(axis=1)
+    steps = frame[TIME].diff()
+    short_steps = same_run & np.isfinite(steps) & steps.lt(1.5)
+    off_rate = short_steps & ~np.isclose(steps, 1.0, rtol=0, atol=0.1)
+    if off_rate.any():
+        raise ValueError(
+            "Use chronological 1 Hz measurements (one reading per second). "
+            "Check for duplicate timestamps or a different sampling rate."
+        )
     # Keep memory bounded for uploads. A chunk includes its preceding 59 rows.
     predictions = []
     for start in range(0, len(frame), 4096):
@@ -61,7 +74,7 @@ def infer(raw, model, scaler):
             result["predicted_soc_pct"] = model.predict(x, batch_size=128, verbose=0).ravel() * 100
             predictions.append(result)
     if not predictions:
-        raise ValueError("Provide at least 60 consecutive valid measurements within one experiment.")
+        raise ValueError("Provide at least 60 consecutive valid 1 Hz measurements within one experiment.")
     return frame, pd.concat(predictions, ignore_index=True)
 
 
